@@ -1,0 +1,3 @@
+[submodule "extern/Jinx"]
+	path = extern/Jinx
+	url = https://github.com/JamesBoer/Jinx
