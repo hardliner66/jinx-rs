@@ -1,6 +1,11 @@
-[package]
-name = "jinx-rs"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+members = [
+    "crates/jinx-sys",
+    "crates/jinx",
+    "crates/jinx-cli",
+    "crates/jinx-modules",
+]
+resolver = "2"
 
-[dependencies]
+[workspace.package]
+edition = "2024"

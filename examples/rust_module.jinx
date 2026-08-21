@@ -1,0 +1,6 @@
+import core
+import fs
+
+set cargo toml to open file "./Cargo.toml"
+set content to read file cargo toml
+write line content

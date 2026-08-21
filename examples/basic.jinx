@@ -1,0 +1,9 @@
+-- import the core library
+import core
+
+-- Print to stdout
+write line "Hello from a Jinx script"
+
+-- set the value of the variable `total` to the result of `2 + 3`
+set total to 2 + 3
+write line total
