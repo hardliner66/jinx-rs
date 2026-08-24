@@ -7,4 +7,4 @@ license-file.workspace = true
 repository.workspace = true
 
 [dependencies]
-jinx-sys = { version = "0.1.0", path = "../jinx-sys" }
+jinx-sys = { version = "0.2.0", path = "../jinx-sys" }

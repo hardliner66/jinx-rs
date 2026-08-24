@@ -7,6 +7,17 @@ license-file.workspace = true
 repository.workspace = true
 build = "build.rs"
 links = "jinx"
+exclude = [
+    "extern/Jinx/.editorconfig",
+    "extern/Jinx/.github/**",
+    "extern/Jinx/Bin/**",
+    "extern/Jinx/Docs/**",
+    "extern/Jinx/Tests/**",
+    "extern/Jinx/Utils/**",
+    "extern/Jinx/Include/**",
+    "extern/Jinx/*.md",
+    "extern/Jinx/*.txt",
+]
 
 [lib]
 name = "jinx_sys"

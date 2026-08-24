@@ -8,6 +8,6 @@ repository.workspace = true
 
 [dependencies]
 clap = { version = "4.5", features = ["derive"] }
-jinx = { version = "0.1.0", path = "../jinx" }
-jinx-modules = { version = "0.1.0", path = "../jinx-modules" }
-jinx-sys = { version = "0.1.0", path = "../jinx-sys" }
+jinx = { version = "0.2.0", path = "../jinx" }
+jinx-modules = { version = "0.2.0", path = "../jinx-modules" }
+jinx-sys = { version = "0.2.0", path = "../jinx-sys" }
