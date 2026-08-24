@@ -15,6 +15,7 @@ impl FileHandle {
             .read(true)
             .write(true)
             .create(true)
+            .truncate(true)
             .open(path)
             .map_err(|err| format!("failed to open file '{}': {}", path, err))?;
 
@@ -163,7 +164,7 @@ pub fn add_library(runtime: &Runtime) -> Result<Library, String> {
     library.register_function("read file {}", |args: &[Value]| {
         match as_file_handle(&args[0]) {
             Ok(handle_ptr) => unsafe {
-                let handle = &mut *(handle_ptr as *mut FileHandle);
+                let handle = &mut *handle_ptr;
                 match handle.read_all() {
                     Ok(contents) => Ok(Value::String(contents)),
                     Err(_) => Ok(Value::String(String::new())),
@@ -190,7 +191,7 @@ pub fn add_library(runtime: &Runtime) -> Result<Library, String> {
 
         match as_file_handle(&args[1]) {
             Ok(handle_ptr) => unsafe {
-                let handle = &mut *(handle_ptr as *mut FileHandle);
+                let handle = &mut *handle_ptr;
                 match handle.write_all(contents) {
                     Ok(_) => Ok(Value::Bool(true)),
                     Err(_) => Ok(Value::Bool(false)),
@@ -217,7 +218,7 @@ pub fn add_library(runtime: &Runtime) -> Result<Library, String> {
 
         match as_file_handle(&args[1]) {
             Ok(handle_ptr) => unsafe {
-                let handle = &mut *(handle_ptr as *mut FileHandle);
+                let handle = &mut *handle_ptr;
                 match handle.append_all(contents) {
                     Ok(_) => Ok(Value::Bool(true)),
                     Err(_) => Ok(Value::Bool(false)),
@@ -242,7 +243,7 @@ pub fn add_library(runtime: &Runtime) -> Result<Library, String> {
     library.register_function("close file {}", |args: &[Value]| {
         match as_file_handle(&args[0]) {
             Ok(handle_ptr) => unsafe {
-                let handle = &mut *(handle_ptr as *mut FileHandle);
+                let handle = &mut *handle_ptr;
                 handle.close();
                 let _ = Box::from_raw(handle_ptr);
             },
@@ -322,7 +323,7 @@ pub fn add_library(runtime: &Runtime) -> Result<Library, String> {
         "read bytes from file {}",
         |args: &[Value]| match as_file_handle(&args[0]) {
             Ok(handle_ptr) => unsafe {
-                let handle = &mut *(handle_ptr as *mut FileHandle);
+                let handle = &mut *handle_ptr;
                 match fs::read(&handle.path) {
                     Ok(bytes) => Ok(Value::String(String::from_utf8_lossy(&bytes).to_string())),
                     Err(_) => Ok(Value::String(String::new())),
@@ -349,7 +350,7 @@ pub fn add_library(runtime: &Runtime) -> Result<Library, String> {
 
         match as_file_handle(&args[1]) {
             Ok(handle_ptr) => unsafe {
-                let handle = &mut *(handle_ptr as *mut FileHandle);
+                let handle = &mut *handle_ptr;
                 match fs::write(&handle.path, bytes) {
                     Ok(_) => Ok(Value::Bool(true)),
                     Err(_) => Ok(Value::Bool(false)),

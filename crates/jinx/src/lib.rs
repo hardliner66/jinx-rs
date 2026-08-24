@@ -1,4 +1,4 @@
-use std::ffi::{c_char, c_void, CStr, CString};
+use std::ffi::{CStr, CString, c_char, c_void};
 use std::ptr;
 
 pub use jinx_sys::{
@@ -76,7 +76,12 @@ pub struct CompiledScript {
     raw: *mut JinxBuffer,
 }
 
+pub type NativeFunction = dyn Fn(&[Value]) -> Result<Value, String> + Send + Sync + 'static;
+
 impl CompiledScript {
+    /// # Safety
+    /// The pointer must be valid for the lifetime of the returned script and must be
+    /// owned by the caller, as this function does not take ownership of any other buffer.
     pub unsafe fn from_raw(raw: *mut JinxBuffer) -> Self {
         Self { raw }
     }
@@ -347,13 +352,16 @@ impl Runtime {
         }
     }
 
-    pub fn create_script(
+    /// # Safety
+    /// The caller must ensure that the bytecode pointer is valid, owned by the runtime,
+    /// and not aliased by another live script or buffer.
+    pub unsafe fn create_script(
         &self,
         bytecode: CompiledScript,
         user_context: *mut c_void,
     ) -> Result<Script, String> {
-        let raw =
-            unsafe { jinx_sys::jinx_runtime_create_script(self.raw, bytecode.raw, user_context) };
+        let bytecode_ptr = bytecode.as_raw();
+        let raw = jinx_sys::jinx_runtime_create_script(self.raw, bytecode_ptr, user_context);
         if raw.is_null() {
             Err("failed to create script from compiled bytecode".to_string())
         } else {
@@ -428,7 +436,7 @@ impl Runtime {
                 }
             }
             ScriptInput::Bytecode(bytecode) => {
-                let mut script = self.create_script(bytecode, ptr::null_mut())?;
+                let mut script = unsafe { self.create_script(bytecode, ptr::null_mut())? };
                 if !name.is_empty() {
                     script.name = name.to_string();
                 }
@@ -485,8 +493,7 @@ impl Library {
     {
         let name =
             CString::new(name).map_err(|_| "function name contains interior NUL".to_string())?;
-        let boxed: Box<dyn Fn(&[Value]) -> Result<Value, String> + Send + Sync + 'static> =
-            Box::new(callback);
+        let boxed: Box<NativeFunction> = Box::new(callback);
         let user_data = Box::into_raw(Box::new(boxed));
         let ok = unsafe {
             jinx_sys::jinx_library_register_function(
@@ -560,8 +567,7 @@ unsafe extern "C" fn trampoline(
     arg_count: usize,
     user_data: *mut c_void,
 ) -> jinx_sys::JinxValue {
-    let callback = &*(user_data
-        as *mut Box<dyn Fn(&[Value]) -> Result<Value, String> + Send + Sync + 'static>);
+    let callback = &*(user_data as *mut Box<NativeFunction>);
     let slice = if args.is_null() || arg_count == 0 {
         &[]
     } else {
@@ -873,7 +879,7 @@ mod tests {
         let bytecode = runtime
             .compile("set answer to 9\n", "safe-api-script")
             .unwrap();
-        let mut script = runtime.create_script(bytecode, ptr::null_mut()).unwrap();
+        let mut script = unsafe { runtime.create_script(bytecode, ptr::null_mut()).unwrap() };
 
         script.execute().unwrap();
         assert_eq!(script.get_variable("answer").unwrap(), Value::Integer(9));
@@ -903,9 +909,11 @@ mod tests {
         let bytecode = runtime
             .compile_with_libraries("set answer to 15\n", "import-script", &libraries)
             .unwrap();
-        let mut script = runtime
-            .create_script(bytecode, std::ptr::null_mut())
-            .unwrap();
+        let mut script = unsafe {
+            runtime
+                .create_script(bytecode, std::ptr::null_mut())
+                .unwrap()
+        };
         script.execute().unwrap();
         assert_eq!(script.get_variable("answer").unwrap(), Value::Integer(15));
 
