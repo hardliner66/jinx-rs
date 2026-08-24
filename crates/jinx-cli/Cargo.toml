@@ -1,7 +1,10 @@
 [package]
 name = "jinx-cli"
+description = "Command line interface for the Jinx scripting language"
 version.workspace = true
 edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
 
 [dependencies]
 clap = { version = "4.5", features = ["derive"] }

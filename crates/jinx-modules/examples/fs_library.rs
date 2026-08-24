@@ -13,10 +13,16 @@ fn main() {
     let runtime = Runtime::new().expect("failed to create runtime");
     jinx_fs::add_library(&runtime).expect("failed to add fs library");
 
-    let mut script = runtime.execute(SCRIPT).expect("failed to execute fs script");
-    script.run_to_completion().expect("failed to finish fs script");
+    let mut script = runtime
+        .execute(SCRIPT)
+        .expect("failed to execute fs script");
+    script
+        .run_to_completion()
+        .expect("failed to finish fs script");
 
-    let contents = script.get_variable("file_contents").expect("missing file contents");
+    let contents = script
+        .get_variable("file_contents")
+        .expect("missing file contents");
     println!("file contents = {:?}", contents);
 
     let path = std::path::Path::new("/tmp/jinx-rs-fs-demo.txt");

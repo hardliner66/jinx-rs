@@ -1,7 +1,10 @@
 [package]
 name = "jinx-sys"
+description = "Rust FFI bindings for the Jinx scripting language"
 version.workspace = true
 edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
 build = "build.rs"
 links = "jinx"
 

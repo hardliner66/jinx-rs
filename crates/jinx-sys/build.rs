@@ -2,13 +2,12 @@ use std::env;
 use std::path::PathBuf;
 
 fn main() {
-    println!("cargo:rerun-if-changed=../../extern/Jinx/Source");
+    println!("cargo:rerun-if-changed=extern/Jinx/Source");
     println!("cargo:rerun-if-changed=wrapper/jinx_ffi.h");
     println!("cargo:rerun-if-changed=wrapper/jinx_ffi.cpp");
 
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
-    let workspace_root = manifest_dir.parent().unwrap().parent().unwrap();
-    let jinx_dir = workspace_root.join("extern").join("Jinx").join("Source");
+    let jinx_dir = manifest_dir.join("extern").join("Jinx").join("Source");
     let ffi_source = manifest_dir.join("wrapper").join("jinx_ffi.cpp");
 
     let mut build = cc::Build::new();

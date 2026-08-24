@@ -1,7 +1,10 @@
 [package]
 name = "jinx-modules"
+description = "Rust modules for the Jinx scripting language"
 version.workspace = true
 edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
 
 [dependencies]
 jinx = { version = "0.1.0", path = "../jinx" }
